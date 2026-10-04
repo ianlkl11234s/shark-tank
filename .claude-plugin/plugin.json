@@ -2,6 +2,6 @@
   "name": "shark-tank",
   "version": "0.1.0",
   "description": "A shark fin cruises above the prompt while Claude works, with ctx / 5h / 7d quota and ctx-handoff's auto handoff built in",
-  "author": { "name": "敏弘 鄭" },
+  "author": { "name": "Migu Cheng", "url": "https://github.com/ianlkl11234s" },
   "types": "./types/index.d.ts"
 }
