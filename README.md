@@ -53,6 +53,14 @@ Type `/shark` to check that it is running.
 | `/handoff refresh on\|off` | Switch the idle cache refresh |
 | `/handoff resume`, `continue`, `resend` | After you were away, or if a summary was not delivered |
 
+## How it works
+
+- **A picture made of text:** a terminal cannot draw pixels, so [`sprites.ts`](hooks/sprites.ts) uses Braille characters, which hold 2×4 dots each. The fin is drawn in dots on a band 3 lines high, then packed back into characters.
+- **Animation only when something happens:** [`tank.tsx`](hooks/tank.tsx) runs a 120 ms timer while the fin should swim and stops it afterwards. Most frames update only the picture, not the whole area.
+- **One number, one signal:** the `ctx` bar and the handoff use the same function for the handoff point, in [`signal.ts`](hooks/signal.ts). [`handoff-core.ts`](hooks/handoff-core.ts) writes its current stage to one shared value, and the tank only reads it. That keeps the borrowed code and the drawing apart.
+- **Waiting for a safe moment (from ctx-handoff):** clearing a conversation could cut off background tasks or helper agents. [`handoff-core.ts`](hooks/handoff-core.ts) puts the handoff off while they run, up to a size limit.
+- **Keys kept out of notes (from ctx-handoff):** a key can hide behind escape codes in raw text. [`handoff-core.ts`](hooks/handoff-core.ts) checks every value after decoding it, and drops the whole line if one looks like a secret.
+
 ## Before you install
 
 - **It clears your conversation by itself** when it reaches the handoff point. There is no command to turn this off.

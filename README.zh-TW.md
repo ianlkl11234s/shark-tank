@@ -53,6 +53,14 @@ claude --plugin-dir ~/.claude/mods/shark-tank
 | `/handoff refresh on\|off` | 開關閒置時的快取刷新 |
 | `/handoff resume`、`continue`、`resend` | 離開太久後，或摘要沒送達時使用 |
 
+## 怎麼做到的
+
+- **用文字畫圖：** 終端機畫不了像素，所以 [`sprites.ts`](hooks/sprites.ts) 用點字字元，每個字元有 2×4 個點。背鰭先在 3 行高的區塊上用點畫好，再打包成字元。
+- **有事才動：** [`tank.tsx`](hooks/tank.tsx) 只在背鰭該游的時候開 120 毫秒的計時器，游完就停。大多數的格只更新圖，不重畫整個區塊。
+- **同一個門檻、一個訊號：** `ctx` 長條和交接用 [`signal.ts`](hooks/signal.ts) 裡同一個函式算交接點。[`handoff-core.ts`](hooks/handoff-core.ts) 把目前階段寫進一個共用值，鯊魚缸只讀它，借來的程式和畫圖的程式因此分得開。
+- **挑安全的時機（來自 ctx-handoff）：** 清空對話可能打斷背景工作或子代理（幫忙做事的分身）。[`handoff-core.ts`](hooks/handoff-core.ts) 在它們執行時延後交接，但有大小上限。
+- **筆記裡不留金鑰（來自 ctx-handoff）：** 金鑰寫成跳脫字元時，看原始文字認不出來。[`handoff-core.ts`](hooks/handoff-core.ts) 解析後逐一檢查每個值，疑似機密就整行丟掉。
+
 ## 安裝前請先知道
 
 - **它會自己清空對話。** 到交接點就執行，沒有指令可以關掉。
